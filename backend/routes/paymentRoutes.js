@@ -3,7 +3,6 @@ import express from "express";
 import Stripe from "stripe";
 import dotenv from "dotenv";
 import Game from "../models/Game.js";
-import User from "../models/User.js";
 
 dotenv.config();
 
@@ -19,6 +18,14 @@ if (!process.env.STRIPE_SECRET_KEY) {
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: "2022-11-15",
 });
+
+// -------------------- CLIENT_URL Validation --------------------
+const clientUrl = process.env.CLIENT_URL;
+if (!clientUrl || !/^https?:\/\//.test(clientUrl)) {
+  throw new Error(
+    "⚠️ CLIENT_URL is missing or invalid in your .env file. Must include http:// or https://"
+  );
+}
 
 // -------------------- Single Game Checkout --------------------
 router.post("/create-checkout-session", async (req, res) => {
@@ -44,8 +51,8 @@ router.post("/create-checkout-session", async (req, res) => {
           quantity: 1,
         },
       ],
-      success_url: `${process.env.CLIENT_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.CLIENT_URL}/games`,
+      success_url: `${clientUrl}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${clientUrl}/games`,
       metadata: {
         userId,
         gameId,
@@ -70,12 +77,11 @@ router.post("/create-cart-checkout-session", async (req, res) => {
         .json({ message: "Invalid request: userId or games missing" });
     }
 
-    // Create line items for Stripe
     const line_items = games.map((game) => ({
       price_data: {
         currency: "usd",
         product_data: { name: game.title },
-        unit_amount: Math.round((game.price || 5) * 100), // default $5 per game
+        unit_amount: Math.round((game.price || 5) * 100),
       },
       quantity: 1,
     }));
@@ -84,8 +90,8 @@ router.post("/create-cart-checkout-session", async (req, res) => {
       payment_method_types: ["card"],
       mode: "payment",
       line_items,
-      success_url: `${process.env.CLIENT_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.CLIENT_URL}/cart`,
+      success_url: `${clientUrl}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${clientUrl}/cart`,
       metadata: {
         userId,
         gameIds: games.map((g) => g.gameId).join(","), // store purchased game IDs
@@ -98,9 +104,5 @@ router.post("/create-cart-checkout-session", async (req, res) => {
     res.status(500).json({ message: "Failed to create cart checkout session" });
   }
 });
-
-
-
-
 
 export default router;

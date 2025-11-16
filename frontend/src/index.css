@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+
+
+
+/* ✅ Change default pagination bullet color */
+.swiper-pagination-bullet {
+  background-color: #04aad2 !important; /* Blue */
+  opacity: 0.5;
+  transition: all 0.3s ease;
+  margin: 0 6px !important; /* spacing between bullets */
+}
+
+/* ✅ Active bullet color */
+.swiper-pagination-bullet-active {
+  background-color: #f7cd18 !important; /* Yellow */
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+/* ✅ Add space above or below bullets */
+.swiper-pagination {
+  margin-top: 20px !important; /* 👈 moves bullets down */
+  /* Or use margin-bottom if you want to move up: */
+  /* margin-bottom: -20px !important; */
+}
+
+
+
+
+
+/* ✅ Change arrow color */
+.swiper-button-next,
+.swiper-button-prev {
+  color: #04aad2 !important; /* Blue arrows */
+  transition: color 0.3s ease, transform 0.3s ease;
+  
+}
+
+/* ✅ On hover */
+.swiper-button-next:hover,
+.swiper-button-prev:hover {
+  color: #f7cd18 !important; /* Yellow on hover */
+  transform: scale(1.2);
+}
